@@ -236,7 +236,7 @@ VITE_SUPABASE_ANON_KEY=<anon public key>
 Find both under **Supabase → Project Settings → API**. Never commit `.env` and never put the service-role key in the frontend.
 
 ### Database setup
-1. In **SQL Editor**, run these files in order: `001_schema.sql`, `002_immutability.sql`, `003_rls.sql`, `004_functions.sql`.
+1. In **SQL Editor**, run these files in order: `001_schema.sql`, `002_immutability.sql`, `003_rls.sql`, `004_functions.sql`, `005_account_roles.sql`.
 2. **Authentication → Providers → Email**: for local development, turn off "Confirm email" so sign-up logs in immediately.
 3. Run the app and **create your account first** (it becomes the admin).
 4. Optional: run `supabase/seed.sql` for sample products and opening stock.

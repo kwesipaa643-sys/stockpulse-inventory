@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from './Logo.jsx';
 
@@ -19,7 +19,13 @@ function Icon({ d }) {
 
 export default function Layout() {
   const { profile, user, signOut } = useAuth();
+  const navigate = useNavigate();
   const name = profile?.full_name || user?.email;
+
+  async function handleSignOut() {
+    navigate('/login', { replace: true });
+    await signOut();
+  }
 
   return (
     <div className="min-h-screen md:flex">
@@ -46,7 +52,7 @@ export default function Layout() {
         <div className="border-t border-white/15 pt-4">
           <p className="truncate px-2 text-sm font-semibold">{name}</p>
           <p className="px-2 text-xs text-white/60">{profile?.role === 'admin' ? 'Administrator' : 'Staff'}</p>
-          <button onClick={signOut} className="mt-3 w-full rounded-md px-3 py-2 text-left text-sm text-white/70 hover:bg-white/5 hover:text-white">
+          <button onClick={handleSignOut} className="mt-3 w-full rounded-md px-3 py-2 text-left text-sm text-white/70 hover:bg-white/5 hover:text-white">
             Sign out
           </button>
         </div>
@@ -56,7 +62,7 @@ export default function Layout() {
         {/* Top bar (mobile) */}
         <header className="flex items-center justify-between bg-ink px-4 py-3 text-white md:hidden">
           <Logo className="text-white" />
-          <button onClick={signOut} className="text-sm text-white/80">Sign out</button>
+          <button onClick={handleSignOut} className="text-sm text-white/80">Sign out</button>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-8">

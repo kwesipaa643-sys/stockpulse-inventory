@@ -34,12 +34,21 @@ export default function RecordMovement() {
 
   async function submit(e) {
     e.preventDefault();
+    if (!selected || !Number.isSafeInteger(qty) || qty < 1) {
+      toast.error('Choose an active product and enter a positive whole-number quantity.');
+      return;
+    }
+    if (type === 'ADJUSTMENT' && !note.trim()) {
+      toast.error('A reason is required for adjustments.');
+      return;
+    }
+
     setBusy(true);
     const { error } = await supabase.rpc('record_stock_movement', {
       p_product_id: productId,
       p_type: type,
       p_quantity: type === 'ADJUSTMENT' ? delta : qty,
-      p_note: note || null,
+      p_note: note.trim() || null,
     });
     setBusy(false);
     if (error) { toast.error(friendlyError(error)); return; }
@@ -99,7 +108,7 @@ export default function RecordMovement() {
         {selected && qty > 0 && (
           <p className={`rounded-md px-3 py-2 text-sm ${after < 0 ? 'bg-brick-tint text-brick' : 'bg-paper text-ink-soft'}`}>
             {selected.current_quantity} → <strong>{after}</strong> {selected.unit}
-            {after < 0 && ' · Not enough stock for this movement.'}
+            {after < 0 && ` · Not enough stock: ${selected.current_quantity} in stock, ${Math.abs(delta)} requested`}
           </p>
         )}
 

@@ -35,9 +35,13 @@ export function AuthProvider({ children }) {
     profile,
     isAdmin: profile?.role === 'admin',
     loading,
-    signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
+    signIn: (email, password) => supabase.auth.signInWithPassword({ email: email.trim(), password }),
     signUp: (email, password, fullName) =>
-      supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } }),
+      supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { full_name: fullName.trim() } },
+      }),
     signOut: () => supabase.auth.signOut(),
   };
 

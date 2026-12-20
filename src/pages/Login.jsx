@@ -22,14 +22,32 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setError(''); setInfo('');
+
+    if (mode === 'signup') {
+      if (!form.fullName.trim()) {
+        setError('Please enter your full name.');
+        setBusy(false);
+        return;
+      }
+      if (form.password.length < 6) {
+        setError('Password must be at least 6 characters.');
+        setBusy(false);
+        return;
+      }
+    }
+
+    const email = form.email.trim();
     if (mode === 'signin') {
-      const { error } = await signIn(form.email, form.password);
+      const { error } = await signIn(email, form.password);
       if (error) setError(friendlyError(error));
       else navigate('/');
     } else {
-      const { data, error } = await signUp(form.email, form.password, form.fullName);
-      if (error) setError(friendlyError(error));
-      else if (!data.session) setInfo('Account created. Check your email to confirm it, then sign in.');
+      const { data, error } = await signUp(email, form.password, form.fullName);
+      if (error) {
+        setError(friendlyError(error));
+      } else if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+        setError('An account with this email already exists.');
+      } else if (!data.session) setInfo('Account created. Check your email to confirm it, then sign in.');
       else navigate('/');
     }
     setBusy(false);
@@ -73,6 +91,9 @@ export default function Login() {
             <div>
               <label className="label" htmlFor="password">Password</label>
               <input id="password" type="password" minLength={6} className="field" required value={form.password} onChange={set('password')} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />
+              {mode === 'signup' && (
+                <p className="mt-1 text-xs text-ink-mute">Use at least 6 characters.</p>
+              )}
             </div>
 
             {error && <p className="rounded-md bg-brick-tint px-3 py-2 text-sm text-brick" role="alert">{error}</p>}

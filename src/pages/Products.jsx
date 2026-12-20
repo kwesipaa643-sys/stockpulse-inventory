@@ -24,6 +24,24 @@ function ProductForm({ product, categories, onClose, onSaved }) {
 
   async function submit(e) {
     e.preventDefault();
+    const sku = form.sku.trim();
+    const name = form.name.trim();
+    const unit = form.unit.trim();
+    const reorderLevel = form.reorder_level === '' ? 0 : Number(form.reorder_level);
+
+    if (!sku || !name || !unit) {
+      toast.error('SKU, product name, and unit are required.');
+      return;
+    }
+    if (form.category_id === '__new__' && !form.newCategory.trim()) {
+      toast.error('Enter a category name.');
+      return;
+    }
+    if (!Number.isInteger(reorderLevel) || reorderLevel < 0) {
+      toast.error('Reorder level must be a non-negative whole number.');
+      return;
+    }
+
     setBusy(true);
 
     let categoryId = form.category_id || null;
@@ -34,11 +52,11 @@ function ProductForm({ product, categories, onClose, onSaved }) {
     }
 
     const payload = {
-      sku: form.sku.trim(),
-      name: form.name.trim(),
+      sku,
+      name,
       category_id: categoryId,
-      unit: form.unit.trim() || 'pcs',
-      reorder_level: Number(form.reorder_level) || 0,
+      unit,
+      reorder_level: reorderLevel,
     };
 
     if (editing) {
@@ -92,7 +110,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="label" htmlFor="reorder">Reorder level</label>
-            <input id="reorder" type="number" min="0" className="field" value={form.reorder_level} onChange={set('reorder_level')} />
+            <input id="reorder" type="number" min="0" step="1" className="field" value={form.reorder_level} onChange={set('reorder_level')} />
           </div>
           {!editing && (
             <div>
@@ -150,9 +168,13 @@ export default function Products() {
   }, [products, search, categoryFilter, showArchived]);
 
   async function toggleArchive(p) {
+    if (!isAdmin) return;
     const { error } = await supabase.from('products').update({ is_active: !p.is_active }).eq('id', p.id);
     if (error) toast.error(friendlyError(error));
-    else toast.success(p.is_active ? `${p.name} archived.` : `${p.name} restored.`);
+    else {
+      toast.success(p.is_active ? `${p.name} archived.` : `${p.name} restored.`);
+      await load();
+    }
   }
 
   return (
