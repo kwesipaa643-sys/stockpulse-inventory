@@ -296,9 +296,9 @@ delete from stock_ledger where id = 1;
 
 ## 👥 Contributors
 
-| Name | Role |
-|------|------|
-| _Member 1_ | Product Owner |
-| _Member 2_ | Scrum Master |
-| _Member 3_ | Developer (frontend) |
-| _Member 4_ | Developer (backend) |
+| Name | Acting Role |
+|------|-------------|
+| Bright Afedi - BC/ITS/24/156 | Product Owner |
+| Amoansah Caleb - BC/ITS/24/093 | Scrum Master |
+| Benjamin Quansah - BC/ITS/24/173 | Developer (frontend) |
+| Mensah Nathaniel -BC/ITS/24/272 | Developer (backend) |
